@@ -2,6 +2,27 @@ import { Episode } from '../types';
 
 export const allProcessedEpisodes: Episode[] = [
    {
+  "numero": 114,
+  "titre": "Sans-abrisme : quand les bureaux vides deviennent des refuges la nuit",
+  "date": "2026-01-19",
+  "duree": "29:52",
+  "invite": "Kinda Garman",
+  "categorie": "Société",
+  "description": "Kinda Garman, directrice générale des Bureaux du Cœur, explore avec Soluble(s) comment transformer les bureaux d'entreprises, vides 70% du temps, en refuges solidaires pour les personnes sans-abri. Elle détaille le modèle tripartite associant entreprises, invités et organismes sociaux, les profils accueillis (accidentés de la vie, étudiants précaires, femmes victimes de violences), et l'impact sur l'insertion grâce aux interactions avec les salariés. Un projet qui a déjà accueilli 920 personnes et vise 60 000 logements d'urgence d'ici 2030.",
+  "motscles": ["Bureaux du Cœur", "sans-abrisme", "hébergement d'urgence", "Kinda Garman", "mal-logement", "RSE", "solidarité", "insertion sociale", "précarité", "bénévolat", "entreprise solidaire", "accueil", "dignité", "réfugiés", "femmes victimes de violences", "étudiants précaires", "Pierre-Yves Loaëc", "logement social", "accidentés de la vie", "engagement", "Soluble(s)"],
+  "thematique": "Société et Solidarité",
+  "image": "https://csoluble.media/wp-content/uploads/2026/01/01-SANS-ABRISME-QUAND-LES-BUREAUX-DEVIENNENT-DES-REFUGES-bureaux-du-coeur-Kinda-Garman-cover.jpg",
+  "liens": {
+    "page": "https://csoluble.media/epsode/bureaux-du-coeur-hebergement-solidaire-entreprise/?utm_source=widget&utm_medium=podcast&utm_campaign=tenter_ma_chance",
+    "spotify": "https://open.spotify.com/episode/3tn2vwCDVh3F9EN94AhCBl?si=3af906603f1e4aad",
+    "apple": "https://podcasts.apple.com/fr/podcast/sans-abrisme-quand-les-bureaux-deviennent-des-refuges/id1640003869?i=1000745695662",
+    "transcription": "https://csoluble.media/epsode/transcription-sans-abrisme-quand-les-bureaux-vides-deviennent-des-refuges-la-nuit/?utm_source=widget&utm_medium=podcast&utm_campaign=tenter_ma_chance",
+    "youtube": "https://youtu.be/-DvlYKm4lTY?si=C5lTT-9TIhwPqJTr",
+    "deezer": "https://link.deezer.com/s/32cS3skwDDTxZqxUS7umU",
+    "summary": "https://csoluble.media/epsode/faq-hebergement-solidaire-entreprise-10-questions-reponses-kinda-garman/?utm_source=widget&utm_medium=podcast&utm_campaign=tenter_ma_chance"
+  }
+},
+{
   "numero": 113,
   "titre": "Le Défi de Janvier : pourquoi le Dry January marche vraiment - Avec le Pr Naassila",
   "date": "2025-12-29",
