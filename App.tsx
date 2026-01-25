@@ -263,7 +263,8 @@ const App: React.FC = () => {
                             )}
                         </div>
                     </div>
-                    <AIChatBubble isMobile={isMobile} />
+                    {/* On cache la bulle Petit Solu si un modal est ouvert sur mobile */}
+                    {modalView === 'none' && <AIChatBubble isMobile={isMobile} />}
                 </>
             )}
 
@@ -330,7 +331,8 @@ const App: React.FC = () => {
                 onClose={handleClose}
                 onOpenSaved={handleOpenSaved}
             />
-            <AIChatBubble isMobile={isMobile} />
+            {/* On cache également sur Desktop pour plus de clarté pendant la lecture de la liste */}
+            {modalView === 'none' && <AIChatBubble isMobile={isMobile} />}
         </>
       )}
       
