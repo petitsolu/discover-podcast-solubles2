@@ -19,8 +19,8 @@ export interface Episode {
     summary?: string;
   };
   image: string;
-  // Nouveaux champs issus du CSV
   resumeIA?: string;
   actionsConcretes?: string;
   mood?: string;
+  bioUrl?: string; // URL vers la bio de l'invité
 }

@@ -2,91 +2,80 @@
 import { Episode } from '../types';
 
 /**
- * Parse une ligne CSV en gérant les guillemets et les virgules internes
+ * Parse un texte CSV de manière robuste (gestion des guillemets et sauts de ligne internes)
+ * Calqué sur la logique utilisée dans la page Explorer du site csoluble.media
  */
-function parseCSVLine(line: string): string[] {
-    const result = [];
-    let curValue = "";
+export function parseEpisodesCSV(csvText: string): Episode[] {
+    const rows: string[][] = [];
+    let currentRow: string[] = [];
+    let currentVal = '';
     let inQuotes = false;
-    
-    for (let i = 0; i < line.length; i++) {
-        const char = line[i];
+
+    for (let i = 0; i < csvText.length; i++) {
+        const char = csvText[i];
+        const nextChar = csvText[i + 1];
+
         if (char === '"') {
-            inQuotes = !inQuotes;
+            if (inQuotes && nextChar === '"') {
+                currentVal += '"';
+                i++;
+            } else {
+                inQuotes = !inQuotes;
+            }
         } else if (char === ',' && !inQuotes) {
-            result.push(curValue.trim());
-            curValue = "";
+            currentRow.push(currentVal);
+            currentVal = '';
+        } else if ((char === '\r' || char === '\n') && !inQuotes) {
+            if (char === '\r' && nextChar === '\n') i++;
+            currentRow.push(currentVal);
+            if (currentRow.length > 1) rows.push(currentRow);
+            currentRow = [];
+            currentVal = '';
         } else {
-            curValue += char;
+            currentVal += char;
         }
     }
-    result.push(curValue.trim());
-    return result;
-}
-
-export function parseEpisodesCSV(csvText: string): Episode[] {
-    const lines = csvText.split(/\r?\n/);
-    if (lines.length < 2) return [];
-
-    const headers = parseCSVLine(lines[0]);
-    const episodes: Episode[] = [];
-
-    // Mapping des index de colonnes
-    const idx = {
-        id: headers.indexOf('id'),
-        title: headers.indexOf('title'),
-        date: headers.indexOf('date'),
-        duration: headers.indexOf('duration'),
-        guest: headers.indexOf('guest'),
-        category: headers.indexOf('category'),
-        description: headers.indexOf('description'),
-        themes: headers.indexOf('themes'),
-        link_page: headers.indexOf('link_page'),
-        link_spotify: headers.indexOf('link_spotify'),
-        link_apple: headers.indexOf('link_apple'),
-        link_deezer: headers.indexOf('link_deezer'),
-        link_youtube: headers.indexOf('link_youtube'),
-        link_transcription: headers.indexOf('link_transcription'),
-        link_summary: headers.indexOf('link_summary'),
-        link_image: headers.indexOf('link_image'),
-        actions: headers.indexOf('actionsconcretes'),
-        resume: headers.indexOf('resumeia2lignes'),
-        mood: headers.indexOf('mood')
-    };
-
-    for (let i = 1; i < lines.length; i++) {
-        if (!lines[i].trim()) continue;
-        
-        const cols = parseCSVLine(lines[i]);
-        if (cols.length < headers.length - 2) continue; // Sécurité ligne mal formée
-
-        const themes = cols[idx.themes]?.split(',').map(t => t.trim()) || [];
-        
-        episodes.push({
-            numero: parseInt(cols[idx.id]?.replace('ep', '') || '0'),
-            titre: cols[idx.title] || '',
-            date: cols[idx.date] || '',
-            duree: cols[idx.duration] || '',
-            invite: cols[idx.guest] || '',
-            categorie: cols[idx.category] || '',
-            description: cols[idx.description] || '',
-            motscles: themes,
-            thematique: themes[0] || cols[idx.category] || 'Podcast',
-            liens: {
-                page: cols[idx.link_page] || '',
-                spotify: cols[idx.link_spotify] || undefined,
-                apple: cols[idx.link_apple] || undefined,
-                deezer: cols[idx.link_deezer] || undefined,
-                youtube: cols[idx.link_youtube] || undefined,
-                transcription: cols[idx.link_transcription] || undefined,
-                summary: cols[idx.link_summary] || undefined,
-            },
-            image: cols[idx.link_image] || '',
-            actionsConcretes: cols[idx.actions] || undefined,
-            resumeIA: cols[idx.resume] || undefined,
-            mood: cols[idx.mood] || undefined
-        });
+    if (currentVal || currentRow.length > 0) {
+        currentRow.push(currentVal);
+        rows.push(currentRow);
     }
 
-    return episodes.sort((a, b) => b.numero - a.numero);
+    return rows.slice(1).map((cols): Episode | null => {
+        if (cols.length < 20) return null;
+        const clean = (val: string) => val ? val.trim() : '';
+
+        const idRaw = clean(cols[0]);
+        const numero = parseInt(idRaw.replace(/[^\d]/g, '')) || 0;
+        const themes = clean(cols[7]).split(',').map(t => t.trim()).filter(Boolean);
+
+        // On extrait l'accroche comme sur le site (need ou question)
+        const accroche = clean(cols[22]) || clean(cols[17]);
+
+        return {
+            numero: numero,
+            titre: clean(cols[1]),
+            date: clean(cols[2]),
+            duree: clean(cols[3]),
+            invite: clean(cols[4]),
+            categorie: clean(cols[5]),
+            // La description courte devient l'accroche si dispo, sinon le texte descriptif
+            description: clean(cols[6]), 
+            motscles: themes,
+            thematique: themes[0] || clean(cols[5]) || 'Podcast',
+            liens: {
+                page: clean(cols[8]),
+                spotify: clean(cols[9]) || undefined,
+                apple: clean(cols[10]) || undefined,
+                deezer: clean(cols[11]) || undefined,
+                youtube: clean(cols[12]) || undefined,
+                summary: clean(cols[14]) || undefined,
+            },
+            image: clean(cols[15]),
+            actionsConcretes: clean(cols[19]) || undefined,
+            resumeIA: accroche, // On utilise le champ 'need' comme accroche visuelle
+            mood: clean(cols[21]) || undefined,
+            bioUrl: clean(cols[23]) || undefined
+        } as Episode;
+    }).filter((item): item is Episode => item !== null)
+      .sort((a, b) => b.numero - a.numero);
 }

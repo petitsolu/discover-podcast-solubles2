@@ -28,20 +28,26 @@ const App: React.FC = () => {
   const [showNudge, setShowNudge] = useState(false);
   const nudgeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Charger les données dynamiques
+  // Charger les données dynamiques avec log de diagnostic CORS
   useEffect(() => {
     async function loadEpisodes() {
+      console.log("🔍 [Debug] Tentative de récupération du CSV...");
       try {
         const response = await fetch(CSV_URL);
-        if (!response.ok) throw new Error("Erreur serveur CSV");
+        if (!response.ok) {
+          throw new Error(`Erreur HTTP: ${response.status}`);
+        }
         const csvText = await response.text();
         const parsed = parseEpisodesCSV(csvText);
         if (parsed.length > 0) {
           setEpisodes(parsed);
-          console.log("🚀 Données chargées depuis le CSV");
+          console.log(`✅ [Success] ${parsed.length} épisodes chargés via WordPress.`);
         }
       } catch (error) {
-        console.warn("⚠️ Impossible de charger le CSV, utilisation du fallback local.", error);
+        console.error("❌ [Error] Échec du chargement du CSV.");
+        console.error("Détails :", error);
+        console.warn("💡 Si l'erreur mentionne 'CORS', vous devez autoriser ce domaine dans les réglages de votre serveur WordPress.");
+        console.info("ℹ️ Utilisation des données de secours (fallback).");
       } finally {
         setIsLoadingData(false);
       }
