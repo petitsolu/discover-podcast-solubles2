@@ -7,7 +7,7 @@ interface AIChatBubbleProps {
     isMobile: boolean;
 }
 
-// Logo Robot exact de la V2.2.3
+// Logo Robot exact de la V2.2.3 (Néo-Brutaliste)
 const RobotLogo: React.FC<{ color: string, size?: string }> = ({ color, size = "w-9 h-9" }) => (
     <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className={size}>
         <path d="M25 10H7C5.895 10 5 10.895 5 12V24C5 25.104 5.895 26 7 26H25C26.104 26 27 25.104 27 24V12C27 10.895 26.104 10 25 10Z" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
@@ -22,13 +22,17 @@ const AIChatBubble: React.FC<AIChatBubbleProps> = ({ isMobile }) => {
     const [isReduced, setIsReduced] = useState(false);
     const [isVisible, setIsVisible] = useState(false);
 
-    // URL V2 avec trait d'union
+    // Configuration Production
     const iframeUrl = "https://petit-solu.netlify.app/";
-    // Utilisation de l'URL absolue pour garantir l'ouverture externe
     const dedicatedPageUrl = "https://csoluble.media/petitsolu-assistant-ia/";
 
     useEffect(() => {
-        // Délai d'apparition de 2.5s comme sur le snippet original
+        // Sécurité : Ne pas afficher la bulle si on est déjà sur la page de l'assistant
+        if (window.location.pathname.includes('petitsolu-assistant-ia')) {
+            return;
+        }
+
+        // Délai d'apparition de 2.5s (comme configuré dans votre WordPress)
         const timer = setTimeout(() => setIsVisible(true), 2500);
         return () => clearTimeout(timer);
     }, []);
@@ -41,7 +45,7 @@ const AIChatBubble: React.FC<AIChatBubbleProps> = ({ isMobile }) => {
     if (!isVisible) return null;
 
     if (!isOpen) {
-        // Bulle flottante (Trigger) - Style Néo-Brutaliste
+        // Trigger Bubble - Style Néo-Brutaliste V2.2.3
         const bubblePosition = isMobile ? "bottom-[190px] right-5" : "bottom-[110px] left-5";
         return (
             <button
@@ -54,9 +58,9 @@ const AIChatBubble: React.FC<AIChatBubbleProps> = ({ isMobile }) => {
         );
     }
 
-    // Fenêtre de Chat - Style Néo-Brutaliste
+    // Chat Window - Style Néo-Brutaliste V2.2.3
     const containerClasses = [
-        "fixed z-[9999] flex transition-all duration-300 ease-out",
+        "fixed z-[9999] flex transition-all duration-300 ease-out animate-fade-in",
         isMobile && isReduced ? "inset-auto bottom-[190px] right-5" : "inset-0",
         !isMobile ? "bottom-[185px] left-5 top-auto right-auto" : ""
     ].join(' ');
@@ -69,7 +73,7 @@ const AIChatBubble: React.FC<AIChatBubbleProps> = ({ isMobile }) => {
 
     return (
         <div className={containerClasses}>
-            {/* Backdrop blur sur mobile quand ouvert en plein écran */}
+            {/* Overlay mobile (Full screen) */}
             {isMobile && !isReduced && (
                 <div className="absolute inset-0 bg-black/60 backdrop-blur-[4px] -z-10" onClick={() => setIsOpen(false)} />
             )}
@@ -77,12 +81,12 @@ const AIChatBubble: React.FC<AIChatBubbleProps> = ({ isMobile }) => {
             <div className={windowClasses}>
                 <header className="flex items-center justify-between p-[14px_20px] bg-[#121212] text-white flex-shrink-0">
                     <div className="flex items-center gap-2.5">
-                        <RobotLogo color="#22C55E" size="w-5.5 h-5.5" />
+                        <RobotLogo color="#22C55E" size="w-[22px] h-[22px]" />
                         <span className="font-extrabold uppercase text-[14px] tracking-wide">Petit Solu</span>
                     </div>
                     
                     <div className="flex items-center gap-3">
-                        {/* Bouton Agrandir / Nouvelle fenêtre - URL ABSOLUE CORRIGÉE */}
+                        {/* Bouton Agrandir / Nouvelle fenêtre (URL Absolue) */}
                         <a 
                             href={dedicatedPageUrl} 
                             target="_blank" 
@@ -97,7 +101,7 @@ const AIChatBubble: React.FC<AIChatBubbleProps> = ({ isMobile }) => {
                             </svg>
                         </a>
 
-                        {/* Bouton Réduire (uniquement mobile) */}
+                        {/* Bouton Réduire (Mobile uniquement) */}
                         {isMobile && (
                             <button
                                 onClick={() => setIsReduced(!isReduced)}
@@ -111,7 +115,7 @@ const AIChatBubble: React.FC<AIChatBubbleProps> = ({ isMobile }) => {
                         {/* Bouton Fermer */}
                         <button
                             onClick={() => setIsOpen(false)}
-                            className="text-[28px] leading-none hover:text-[#22C55E] transition-colors h-8 w-8 flex items-center justify-center"
+                            className="text-[28px] leading-none hover:text-[#22C55E] transition-colors h-8 w-8 flex items-center justify-center font-light"
                             aria-label="Fermer"
                         >
                             ×
@@ -125,9 +129,14 @@ const AIChatBubble: React.FC<AIChatBubbleProps> = ({ isMobile }) => {
                         className="w-full h-full border-0"
                         title="Assistant IA Petit Solu"
                         allow="clipboard-write"
+                        loading="lazy"
                     ></iframe>
                 </div>
             </div>
+            <style>{`
+                @keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+                .animate-fade-in { animation: fade-in 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+            `}</style>
         </div>
     );
 };
