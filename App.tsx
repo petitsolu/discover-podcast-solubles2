@@ -33,7 +33,10 @@ const App: React.FC = () => {
     async function loadEpisodes() {
       console.log("🔍 [Debug] Tentative de récupération du CSV...");
       try {
-        const response = await fetch(CSV_URL);
+        // Ajout d'un timestamp pour éviter le cache navigateur lors des mises à jour hebdo
+        const cacheBuster = `?t=${new Date().getTime()}`;
+        const response = await fetch(`${CSV_URL}${cacheBuster}`);
+        
         if (!response.ok) {
           throw new Error(`Erreur HTTP: ${response.status}`);
         }
