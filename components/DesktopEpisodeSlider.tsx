@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Episode } from '../types';
 import EpisodeCard from './EpisodeCard';
 import ChevronLeftIcon from './icons/ChevronLeftIcon';
@@ -25,6 +25,12 @@ const DesktopEpisodeSlider: React.FC<DesktopEpisodeSliderProps> = ({
         episodes.findIndex(ep => ep.numero === initialEpisode.numero)
     );
     const sliderRef = useRef<HTMLDivElement>(null);
+
+    // Finding the latest episode ID
+    const latestEpisodeId = useMemo(() => {
+        if (episodes.length === 0) return -1;
+        return Math.max(...episodes.map(e => e.numero));
+    }, [episodes]);
 
     // Refs for swipe/drag gesture
     const gestureStartPoint = useRef<number | null>(null);
@@ -177,6 +183,7 @@ const DesktopEpisodeSlider: React.FC<DesktopEpisodeSliderProps> = ({
                                     isSaved={savedEpisodes.includes(episode.numero)}
                                     onToggleSave={() => onToggleSave(episode.numero)}
                                     isMobile={false}
+                                    isLatest={episode.numero === latestEpisodeId}
                                 />
                             </div>
                         </div>

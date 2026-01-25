@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Episode } from '../types';
 import EpisodeCard from './EpisodeCard';
 
@@ -64,6 +65,12 @@ const EpisodeFeed: React.FC<EpisodeFeedProps> = ({
   // A Set to keep track of which episode IDs have been fully rendered.
   const [renderedEpisodes, setRenderedEpisodes] = useState<Set<number>>(new Set());
 
+  // Trouver l'ID du dernier épisode (le plus grand numéro)
+  const latestEpisodeId = useMemo(() => {
+    if (episodes.length === 0) return -1;
+    return Math.max(...episodes.map(e => e.numero));
+  }, [episodes]);
+
   useEffect(() => {
     // Ensure the initial episode selected by the roulette is always visible from the start.
     setRenderedEpisodes(prev => new Set(prev).add(initialEpisodeId));
@@ -98,6 +105,7 @@ const EpisodeFeed: React.FC<EpisodeFeedProps> = ({
               isSaved={savedEpisodes.includes(episode.numero)}
               onToggleSave={() => onToggleSave(episode.numero)}
               isMobile={true}
+              isLatest={episode.numero === latestEpisodeId}
             />
           ) : (
             <EpisodePlaceholder

@@ -18,16 +18,17 @@ import RedditIcon from './icons/RedditIcon';
 import PinterestIcon from './icons/PinterestIcon';
 import EnvelopeIcon from './icons/EnvelopeIcon';
 import BlueskyIcon from './icons/BlueskyIcon';
-
+import SparklesIcon from './icons/SparklesIcon';
 
 interface EpisodeCardProps {
   episode: Episode;
   isSaved: boolean;
   onToggleSave: () => void;
   isMobile: boolean;
+  isLatest?: boolean; // Nouvelle prop pour identifier le dernier épisode
 }
 
-const CardContent: React.FC<{ episode: Episode }> = ({ episode }) => {
+const CardContent: React.FC<{ episode: Episode, isLatest?: boolean }> = ({ episode, isLatest }) => {
     const [showShareOptions, setShowShareOptions] = useState(false);
     const [copied, setCopied] = useState(false);
     const shareOptionsRef = useRef<HTMLDivElement>(null);
@@ -79,11 +80,19 @@ const CardContent: React.FC<{ episode: Episode }> = ({ episode }) => {
 
     return (
         <>
-            <div className="flex items-center gap-2 mb-2">
-                <p className="text-xs text-red-400 font-black uppercase tracking-widest">{episode.categorie}</p>
-                {episode.mood && (
-                    <span className="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full border border-slate-600 font-medium uppercase">
-                        {episode.mood}
+            <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                    <p className="text-xs text-red-400 font-black uppercase tracking-widest">{episode.categorie}</p>
+                    {episode.mood && (
+                        <span className="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full border border-slate-600 font-medium uppercase">
+                            {episode.mood}
+                        </span>
+                    )}
+                </div>
+                {isLatest && (
+                    <span className="flex items-center gap-1.5 bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-md border border-indigo-500/30 text-[10px] font-black uppercase tracking-tighter animate-pulse">
+                        <SparklesIcon className="w-3 h-3" />
+                        Dernier Épisode
                     </span>
                 )}
             </div>
@@ -186,7 +195,8 @@ const EpisodeCard: React.FC<EpisodeCardProps> = ({
     episode, 
     isSaved, 
     onToggleSave,
-    isMobile
+    isMobile,
+    isLatest
 }) => {
     const imageRef = useRef<HTMLDivElement>(null);
     const [imageHeight, setImageHeight] = useState(0);
@@ -231,7 +241,7 @@ const EpisodeCard: React.FC<EpisodeCardProps> = ({
                     style={{ paddingTop: `${imageHeight}px` }}
                 >
                     <div className="bg-slate-900/90 backdrop-blur-md p-6 pb-40 min-h-full flex flex-col">
-                       <CardContent episode={episode} />
+                       <CardContent episode={episode} isLatest={isLatest} />
                     </div>
                 </div>
 
@@ -268,7 +278,7 @@ const EpisodeCard: React.FC<EpisodeCardProps> = ({
         
         <div className="w-full flex flex-col flex-1 md:w-[55%] relative overflow-hidden bg-slate-900">
           <div className="p-8 lg:p-12 flex-grow overflow-y-auto flex flex-col scrollbar-hide">
-            <CardContent episode={episode} />
+            <CardContent episode={episode} isLatest={isLatest} />
           </div>
 
           <div className="flex-shrink-0 bg-slate-950/50 border-t border-slate-800 p-6 flex items-center justify-center">
