@@ -1,25 +1,33 @@
+
 import React, { useMemo, useState } from 'react';
 import { Episode } from '../types';
-import { allProcessedEpisodes } from '../data/episodes';
 import CloseIcon from './icons/CloseIcon';
 import TrashIcon from './icons/TrashIcon';
 import EnvelopeIcon from './icons/EnvelopeIcon';
 import LinkIcon from './icons/LinkIcon';
 
 interface SavedEpisodesModalProps {
+  episodes: Episode[];
   savedEpisodeIds: number[];
   onClose: () => void;
   onSelectEpisode: (episodeId: number) => void;
   onRemoveEpisode: (episodeId: number) => void;
 }
 
-const SavedEpisodesModal: React.FC<SavedEpisodesModalProps> = ({ savedEpisodeIds, onClose, onSelectEpisode, onRemoveEpisode }) => {
+const SavedEpisodesModal: React.FC<SavedEpisodesModalProps> = ({ 
+  episodes, 
+  savedEpisodeIds, 
+  onClose, 
+  onSelectEpisode, 
+  onRemoveEpisode 
+}) => {
   const [copied, setCopied] = useState(false);
 
+  // Utilise les épisodes passés en props (chargés dynamiquement)
   const savedEpisodes = useMemo(() => {
-    return allProcessedEpisodes.filter(episode => savedEpisodeIds.includes(episode.numero))
+    return episodes.filter(episode => savedEpisodeIds.includes(episode.numero))
       .sort((a, b) => savedEpisodeIds.indexOf(b.numero) - savedEpisodeIds.indexOf(a.numero));
-  }, [savedEpisodeIds]);
+  }, [savedEpisodeIds, episodes]);
 
   const selectionText = useMemo(() => {
     if (savedEpisodes.length === 0) return '';

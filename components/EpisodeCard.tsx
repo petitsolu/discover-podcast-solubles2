@@ -79,7 +79,15 @@ const CardContent: React.FC<{ episode: Episode }> = ({ episode }) => {
 
     return (
         <>
-            <p className="text-sm text-indigo-300 font-bold mb-1">{`Épisode ${episode.numero} • ${episode.categorie}`}</p>
+            <div className="flex items-center gap-2 mb-1">
+                <p className="text-sm text-indigo-300 font-bold uppercase tracking-wider">{`${episode.categorie}`}</p>
+                {episode.mood && (
+                    <span className="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full border border-slate-600 font-medium">
+                        {episode.mood}
+                    </span>
+                )}
+            </div>
+            
             <h2 className="text-2xl lg:text-3xl font-bold leading-tight text-white">{episode.titre}</h2>
             
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-400 text-sm my-3">
@@ -88,8 +96,26 @@ const CardContent: React.FC<{ episode: Episode }> = ({ episode }) => {
                 <div className="flex items-center gap-1.5"><UserIcon /><span>{episode.invite}</span></div>
             </div>
             
+            {/* Résumé IA Optionnel */}
+            {episode.resumeIA && (
+                <div className="my-4 p-3 bg-indigo-500/10 border-l-4 border-indigo-500 rounded-r-lg">
+                    <p className="text-sm italic text-indigo-200 leading-relaxed">"{episode.resumeIA}"</p>
+                </div>
+            )}
+
             <p className="text-slate-300 leading-relaxed my-4">{episode.description}</p>
             
+            {/* Actions Concrètes */}
+            {episode.actionsConcretes && (
+                <div className="mt-4 pt-4 border-t border-slate-700/50">
+                    <h5 className="text-xs font-black uppercase text-indigo-400 mb-2 tracking-widest">L'action concrète</h5>
+                    <div className="flex items-start gap-2 bg-slate-900/40 p-3 rounded-lg border border-slate-700/30">
+                        <span className="text-indigo-400 mt-0.5">➔</span>
+                        <p className="text-sm text-slate-200 font-medium leading-snug">{episode.actionsConcretes}</p>
+                    </div>
+                </div>
+            )}
+
             <div className="mt-6">
                 <h4 className="font-semibold text-slate-200 mb-3">Écouter et Partager</h4>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">

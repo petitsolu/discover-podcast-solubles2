@@ -45,15 +45,27 @@ const AIChatBubble: React.FC<AIChatBubbleProps> = ({ isMobile }) => {
     if (!isVisible) return null;
 
     if (!isOpen) {
-        // Trigger Bubble - Style Néo-Brutaliste V2.2.3
-        const bubblePosition = isMobile ? "bottom-[190px] right-5" : "bottom-[110px] left-5";
+        // Trigger Bubble - Aligné avec le dé à gauche sur mobile
+        // Mobile: w-12 h-12 (48px) pour matcher le dé
+        // Desktop: w-16 h-16 (64px)
+        const bubblePositionClasses = isMobile 
+            ? "fixed left-4 z-[9998]" 
+            : "fixed bottom-[110px] left-5 z-[9998]";
+        
+        const bubbleSizeClasses = isMobile ? "w-12 h-12" : "w-16 h-16";
+        
+        const bubbleStyles = isMobile 
+            ? { top: '50vw', transform: 'translateY(-50%)' } 
+            : {};
+
         return (
             <button
                 onClick={handleOpen}
-                className={`fixed ${bubblePosition} z-[9998] flex items-center justify-center w-16 h-16 bg-[#22C55E] border-[3px] border-[#121212] rounded-full transition-all duration-400 transform hover:scale-110 active:scale-95 shadow-[4px_4px_0px_#121212] hover:shadow-[7px_7px_0px_#121212]`}
+                style={bubbleStyles}
+                className={`${bubblePositionClasses} flex items-center justify-center ${bubbleSizeClasses} bg-[#22C55E] border-[3px] border-[#121212] rounded-full transition-all duration-400 transform hover:scale-110 active:scale-95 shadow-[4px_4px_0px_#121212] hover:shadow-[7px_7px_0px_#121212]`}
                 aria-label="Ouvrir l'assistant IA Petit Solu"
             >
-                <RobotLogo color="#121212" />
+                <RobotLogo color="#121212" size={isMobile ? "w-6 h-6" : "w-9 h-9"} />
             </button>
         );
     }
@@ -61,9 +73,13 @@ const AIChatBubble: React.FC<AIChatBubbleProps> = ({ isMobile }) => {
     // Chat Window - Style Néo-Brutaliste V2.2.3
     const containerClasses = [
         "fixed z-[9999] flex transition-all duration-300 ease-out animate-fade-in",
-        isMobile && isReduced ? "inset-auto bottom-[190px] right-5" : "inset-0",
+        isMobile && isReduced ? "inset-auto left-4" : "inset-0",
         !isMobile ? "bottom-[185px] left-5 top-auto right-auto" : ""
     ].join(' ');
+
+    const reducedMobileStyles = (isMobile && isReduced) 
+        ? { top: '50vw', transform: 'translateY(-50%)' } 
+        : {};
 
     const windowClasses = [
         "bg-[#F7F3F0] border-[3px] border-[#121212] flex flex-col overflow-hidden transition-all duration-300 ease-out",
@@ -72,7 +88,7 @@ const AIChatBubble: React.FC<AIChatBubbleProps> = ({ isMobile }) => {
     ].join(' ');
 
     return (
-        <div className={containerClasses}>
+        <div className={containerClasses} style={reducedMobileStyles}>
             {/* Overlay mobile (Full screen) */}
             {isMobile && !isReduced && (
                 <div className="absolute inset-0 bg-black/60 backdrop-blur-[4px] -z-10" onClick={() => setIsOpen(false)} />

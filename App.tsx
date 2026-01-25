@@ -1,6 +1,8 @@
+
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Episode } from './types';
-import { allProcessedEpisodes } from './data/episodes';
+import { allProcessedEpisodes as fallbackEpisodes } from './data/episodes';
+import { parseEpisodesCSV } from './utils/csvParser';
 import DiceIcon from './components/icons/DiceIcon';
 import SavedEpisodesModal from './components/SavedEpisodesModal';
 import CollectionIcon from './components/icons/CollectionIcon';
@@ -11,7 +13,11 @@ import DesktopEpisodeSlider from './components/DesktopEpisodeSlider';
 import AIChatBubble from './components/AIChatBubble';
 import ScrollNudge from './components/ScrollNudge';
 
+const CSV_URL = "https://csoluble.media/wp-json/solubles/v1/episodes-test.csv";
+
 const App: React.FC = () => {
+  const [episodes, setEpisodes] = useState<Episode[]>(fallbackEpisodes);
+  const [isLoadingData, setIsLoadingData] = useState(true);
   const [gameState, setGameState] = useState<'idle' | 'spinning' | 'result'>('idle');
   const [modalView, setModalView] = useState<'none' | 'saved'>('none');
   const [selectedEpisode, setSelectedEpisode] = useState<Episode | null>(null);
@@ -22,6 +28,26 @@ const App: React.FC = () => {
   const [showNudge, setShowNudge] = useState(false);
   const nudgeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Charger les données dynamiques
+  useEffect(() => {
+    async function loadEpisodes() {
+      try {
+        const response = await fetch(CSV_URL);
+        if (!response.ok) throw new Error("Erreur serveur CSV");
+        const csvText = await response.text();
+        const parsed = parseEpisodesCSV(csvText);
+        if (parsed.length > 0) {
+          setEpisodes(parsed);
+          console.log("🚀 Données chargées depuis le CSV");
+        }
+      } catch (error) {
+        console.warn("⚠️ Impossible de charger le CSV, utilisation du fallback local.", error);
+      } finally {
+        setIsLoadingData(false);
+      }
+    }
+    loadEpisodes();
+  }, []);
 
   useEffect(() => {
     const rootElement = document.getElementById('root');
@@ -35,8 +61,6 @@ const App: React.FC = () => {
     });
 
     observer.observe(rootElement);
-    
-    // Set initial state based on actual container size once mounted
     setIsMobile(rootElement.offsetWidth < 768);
 
     return () => {
@@ -57,8 +81,8 @@ const App: React.FC = () => {
   }, []);
 
   const sortedEpisodes = useMemo(() =>
-    [...allProcessedEpisodes].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-  , []);
+    [...episodes].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  , [episodes]);
   
   const handleRandomEpisode = () => {
     if (gameState === 'result' && isMobile) {
@@ -75,10 +99,10 @@ const App: React.FC = () => {
     setTimeout(() => {
       let randomIndex;
       do {
-        randomIndex = Math.floor(Math.random() * allProcessedEpisodes.length);
-      } while (allProcessedEpisodes.length > 1 && randomIndex === previousIndex);
+        randomIndex = Math.floor(Math.random() * episodes.length);
+      } while (episodes.length > 1 && randomIndex === previousIndex);
       
-      const newEpisode = allProcessedEpisodes[randomIndex];
+      const newEpisode = episodes[randomIndex];
       setPreviousIndex(randomIndex);
       setSelectedEpisode(newEpisode);
       
@@ -118,7 +142,7 @@ const App: React.FC = () => {
   };
   
   const handleSelectSavedEpisode = (episodeId: number) => {
-      const episode = allProcessedEpisodes.find(ep => ep.numero === episodeId);
+      const episode = episodes.find(ep => ep.numero === episodeId);
       if (episode) {
           setSelectedEpisode(episode);
           setModalView('none');
@@ -140,35 +164,28 @@ const App: React.FC = () => {
     }
   };
 
-  // Effect to hide nudge on user interaction
   useEffect(() => {
     if (!showNudge) return;
-
     const feedContainer = document.querySelector('.snap-y');
-    
     const hideNudge = () => {
         if (nudgeTimeoutRef.current) {
             clearTimeout(nudgeTimeoutRef.current);
         }
         setShowNudge(false);
     };
-
     feedContainer?.addEventListener('wheel', hideNudge, { once: true });
     feedContainer?.addEventListener('touchstart', hideNudge, { once: true });
-
     return () => {
         feedContainer?.removeEventListener('wheel', hideNudge);
         feedContainer?.removeEventListener('touchstart', hideNudge);
     };
   }, [showNudge]);
 
-  // Effect to show/hide scroll to top button on mobile feed
   useEffect(() => {
     if (!isMobile || gameState !== 'result') {
       setShowScrollToTop(false);
       return;
     }
-
     const feedContainer = document.querySelector('.snap-y');
     const handleScroll = () => {
         if (feedContainer) {
@@ -179,8 +196,6 @@ const App: React.FC = () => {
     return () => feedContainer?.removeEventListener('scroll', handleScroll);
   }, [isMobile, gameState]);
 
-
-  // Main Mobile View
   if (isMobile) {
     return (
         <main className="h-full w-full bg-slate-900 text-white overflow-hidden">
@@ -202,7 +217,7 @@ const App: React.FC = () => {
                                 </button>
                             </>
                         )}
-                        {gameState === 'spinning' && <Roulette episodes={allProcessedEpisodes} isMobile={isMobile} />}
+                        {gameState === 'spinning' && <Roulette episodes={episodes} isMobile={isMobile} />}
                     </div>
                 </div>
             )}
@@ -215,13 +230,9 @@ const App: React.FC = () => {
                         onToggleSave={handleToggleSave} 
                         initialEpisodeId={selectedEpisode.numero}
                     />
-                    
                     {showNudge && <ScrollNudge />}
-
-                    {/* Vertical FAB stack, anchored to the dice button for alignment */}
                     <div className="fixed right-4 z-40" style={{ top: '50vw' }}>
                         <div className="relative -translate-y-1/2">
-                            {/* Collection button positioned above the dice button */}
                             {savedEpisodes.length > 0 && (
                                 <div className="group absolute right-0 bottom-full mb-4">
                                     <button onClick={handleOpenSaved} className="flex items-center justify-center text-slate-200 bg-slate-800/80 backdrop-blur-sm hover:bg-slate-700/90 h-12 w-12 rounded-full shadow-lg transition-all duration-300" aria-label={`Ouvrir mes ${savedEpisodes.length} découvertes`}>
@@ -230,25 +241,18 @@ const App: React.FC = () => {
                                             <span className="absolute -top-1.5 -right-1.5 block h-4 w-4 text-xs font-bold flex items-center justify-center text-slate-800 rounded-full bg-green-400 ring-2 ring-slate-800">{savedEpisodes.length}</span>
                                         </span>
                                     </button>
-                                    <div className="absolute right-full top-1/2 -translate-y-1/2 mr-3 w-max bg-slate-800 text-white text-sm font-semibold px-3 py-1.5 rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">Mes découvertes</div>
                                 </div>
                             )}
-
-                            {/* Dice button is the anchor */}
                             <div className="group relative">
                                 <button onClick={handleRandomEpisode} className="flex items-center justify-center text-white bg-indigo-600 hover:bg-indigo-700 h-12 w-12 rounded-full shadow-lg transition-all duration-300" aria-label="Tenter ma chance">
                                     <DiceIcon />
                                 </button>
-                                <div className="absolute right-full top-1/2 -translate-y-1/2 mr-3 w-max bg-slate-800 text-white text-sm font-semibold px-3 py-1.5 rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">Tenter sa chance</div>
                             </div>
-                            
-                            {/* Scroll to top button positioned below the dice button */}
                             {showScrollToTop && (
                                 <div className="group absolute right-0 top-full mt-4">
                                     <button onClick={handleScrollToTop} className="flex items-center justify-center text-slate-200 bg-slate-700/80 backdrop-blur-sm hover:bg-slate-600/90 h-12 w-12 rounded-full shadow-lg transition-all duration-300" aria-label="Retourner en haut">
                                         <ArrowUpIcon />
                                     </button>
-                                    <div className="absolute right-full top-1/2 -translate-y-1/2 mr-3 w-max bg-slate-800 text-white text-sm font-semibold px-3 py-1.5 rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">Retour en haut</div>
                                 </div>
                             )}
                         </div>
@@ -259,6 +263,7 @@ const App: React.FC = () => {
 
             {modalView === 'saved' && (
                 <SavedEpisodesModal
+                    episodes={episodes}
                     savedEpisodeIds={savedEpisodes}
                     onClose={() => setModalView('none')}
                     onSelectEpisode={handleSelectSavedEpisode}
@@ -269,7 +274,6 @@ const App: React.FC = () => {
     );
   }
 
-  // Main Desktop View
   return (
     <main className="relative h-full w-full bg-slate-900 text-white flex flex-col items-center justify-center p-4 overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 z-0"></div>
@@ -307,7 +311,7 @@ const App: React.FC = () => {
                 </button>
             </>
         )}
-        {gameState === 'spinning' && <Roulette episodes={allProcessedEpisodes} isMobile={isMobile} />}
+        {gameState === 'spinning' && <Roulette episodes={episodes} isMobile={isMobile} />}
       </div>
 
       {gameState === 'result' && selectedEpisode && (
@@ -326,6 +330,7 @@ const App: React.FC = () => {
       
       {modalView === 'saved' && (
         <SavedEpisodesModal
+            episodes={episodes}
             savedEpisodeIds={savedEpisodes}
             onClose={() => setModalView('none')}
             onSelectEpisode={handleSelectSavedEpisode}
